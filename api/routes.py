@@ -16,6 +16,13 @@ def create_blueprint(controller: Controller) -> Blueprint:
         s = controller.status()
         return jsonify({"humidity": s["humidity"], "error": s["error"]})
 
+    @bp.get("/history")
+    def history():
+        limit = request.args.get("limit", default=100, type=int)
+        if limit <= 0 or limit > 1000:
+            return jsonify({"error": "limit must be 1..1000"}), 400
+        return jsonify({"items": controller.history(limit)})
+
     @bp.post("/mode")
     def set_mode():
         data = request.get_json(silent=True) or {}

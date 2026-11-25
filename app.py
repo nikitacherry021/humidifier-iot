@@ -11,6 +11,7 @@ from flask import Flask, jsonify
 from api.routes import create_blueprint
 from core.controller import Controller
 from core.settings_store import SettingsStore
+from core.history import HistoryLog
 from hardware.mock import MockHumiditySensor, MockRelay
 
 
@@ -22,8 +23,8 @@ def build_controller() -> Controller:
     else:
         raise RuntimeError(f"HARDWARE={hardware} not implemented yet")
     store = SettingsStore()
-    return Controller(sensor, relay, settings_store=store)
-
+    history = HistoryLog()
+    return Controller(sensor, relay, settings_store=store, history_log=history)
 
 def create_app() -> Flask:
     app = Flask(__name__)

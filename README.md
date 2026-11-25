@@ -74,3 +74,14 @@ sensor -> Controller -> relay
 `storage/settings.json` при каждом изменении через API. При старте сервер
 подхватывает последние сохранённые значения. Файл создаётся автоматически,
 в Git не попадает (см. `.gitignore`).
+
+## История влажности
+
+Контроллер при каждом опросе датчика пишет показание в `storage/history.csv`
+(формат: `timestamp,humidity`). API отдаёт последние N записей:
+
+    curl "http://localhost:5000/api/history?limit=10"
+
+Ответ: `{"items": [{"timestamp": "...", "humidity": 50.1}, ...]}`.
+Параметр `limit` — от 1 до 1000, по умолчанию 100. Файл в Git не попадает
+(см. `.gitignore`).

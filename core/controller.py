@@ -3,15 +3,17 @@ import threading
 import time
 
 from core import config
+from core.history import HistoryLog
 from hardware.base import HumiditySensor, Relay
 
 
 class Controller:
     def __init__(self, sensor: HumiditySensor, relay: Relay,
-                 settings_store=None):
+                 settings_store=None, history_log=None):
         self.sensor = sensor
         self.relay = relay
         self.settings_store = settings_store
+        self.history_log = history_log
         self.mode = config.MODE
         self.on_below = config.ON_BELOW
         self.off_above = config.OFF_ABOVE
@@ -57,6 +59,8 @@ class Controller:
         try:
             self.last_humidity = self.sensor.read()
             self.last_error = None
+            if self.history_log is not None:
+                self.history_log.append(self.last_humidity)
         except Exception as exc:  # noqa: BLE001
             self.last_error = str(exc)
             self.last_humidity = None
@@ -114,3 +118,8 @@ class Controller:
             "off_above": self.off_above,
             "error": self.last_error,
         }
+
+    def history(self, limit: int = 100) -> list[dict]:
+        if self.history_log is None:
+            return []
+        return self.history_log.tail(limit)
