@@ -101,3 +101,22 @@ sensor -> Controller -> relay
 - минимальный интервал между переключениями.
 
 Все тесты работают в mock-режиме, реальное железо не требуется.
+
+## Запуск на реальной Raspberry Pi
+
+Для работы с настоящим железом нужны библиотеки `RPi.GPIO` и `smbus2`.
+Реализации датчика и реле — в `hardware/raspberry.py`:
+
+- `RaspberryHumiditySensor` — датчик влажности SHT31 по I2C (адрес 0x44);
+- `RaspberryRelay` — реле на GPIO-пине (по умолчанию BCM 17).
+
+Установка зависимостей на Raspberry Pi:
+
+    pip install RPi.GPIO smbus2
+
+Запуск с реальным железом:
+
+    HARDWARE=rpi python app.py
+
+Важно: модуль `hardware/raspberry.py` не запускается на обычной Unix-системе
+без GPIO. Для разработки и проверки используется mock-режим (по умолчанию).
